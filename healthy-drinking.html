@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康饮酒评测</title>
+<style>
+:root {
+  --primary: #0d9488;
+  --primary-light: #14b8a6;
+  --primary-bg: #f0fdfa;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --white: #ffffff;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
+  --radius: 12px;
+  --transition: .3s cubic-bezier(.4,0,.2,1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 30%, #f8fafc 70%, #fefce8 100%);
+  min-height:100vh;
+  color: var(--gray-800);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 680px;
+  margin:0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* Header */
+.header {
+  text-align:center;
+  padding: 32px 0 20px;
+}
+.header .icon {
+  font-size:44px;
+  margin-bottom:8px;
+}
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  color: var(--gray-500);
+  font-size: 14px;
+  margin-top:4px;
+}
+
+/* Card */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 28px 24px;
+  margin-bottom:20px;
+  transition: var(--transition);
+}
+
+/* Progress */
+.progress-wrap {
+  margin-bottom: 24px;
+}
+.progress-info {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+  font-size:13px;
+  color:var(--gray-500);
+}
+.progress-bar {
+  height:6px;
+  background:var(--gray-200);
+  border-radius:3px;
+  overflow:hidden;
+}
+.progress-fill {
+  height:100%;
+  background:linear-gradient(90deg, var(--primary-light), var(--primary));
+  border-radius:3px;
+  transition: width .5s ease;
+}
+
+/* Step indicator */
+.steps {
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  margin-bottom:24px;
+  flex-wrap:wrap;
+}
+.step-dot {
+  width:32px; height:32px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  font-weight:600;
+  background:var(--gray-100);
+  color:var(--gray-400);
+  transition:var(--transition);
+}
+.step-dot.active {
+  background:var(--primary);
+  color:white;
+  box-shadow:0 0 0 4px rgba(13,148,136,.2);
+}
+.step-dot.done {
+  background:var(--primary-bg);
+  color:var(--primary);
+  border:2px solid var(--primary-light);
+}
+
+/* Form elements */
+.form-group {
+  margin-bottom:20px;
+}
+.form-group label {
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  color:var(--gray-700);
+  margin-bottom:6px;
+}
+.form-group .hint {
+  font-size:12px;
+  color:var(--gray-400);
+  font-weight:400;
+  margin-left:4px;
+}
+
+input[type=number], select {
+  width:100%;
+  padding:10px 14px;
+  border:2px solid var(--gray-200);
+  border-radius:8px;
+  font-size:15px;
+  color:var(--gray-800);
+  background:var(--gray-50);
+  transition:var(--transition);
+  font-family:inherit;
+}
+input[type=number]:focus, select:focus {
+  outline:none;
+  border-color:var(--primary-light);
+  box-shadow:0 0 0 3px rgba(13,148,136,.1);
+}
+
+.row { display:flex; gap:12px; }
+.row > * { flex:1; }
+
+/* Radio / Checkbox groups */
+.option-group {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.option-chip {
+  position:relative;
+  cursor:pointer;
+}
+.option-chip input {
+  position:absolute;
+  opacity:0;
+}
+.option-chip .chip-label {
+  display:block;
+  padding:8px 16px;
+  border:2px solid var(--gray-200);
+  border-radius:20px;
+  font-size:14px;
+  color:var(--gray-600);
+  background:var(--white);
+  transition:var(--transition);
+  user-select:none;
+}
+.option-chip input:checked + .chip-label {
+  border-color:var(--primary-light);
+  background:var(--primary-bg);
+  color:var(--primary);
+  font-weight:600;
+}
+.option-chip:hover .chip-label {
+  border-color:var(--gray-300);
+}
+
+.chip-danger input:checked + .chip-label {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* Buttons */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:12px 28px;
+  border:none;
+  border-radius:24px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:var(--transition);
+  font-family:inherit;
+}
+.btn-primary {
+  background:linear-gradient(135deg, var(--primary), #0f766e);
+  color:white;
+  box-shadow:0 4px 12px rgba(13,148,136,.3);
+}
+.btn-primary:hover {
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(13,148,136,.4);
+}
+.btn-outline {
+  background:white;
+  color:var(--gray-600);
+  border:2px solid var(--gray-200);
+}
+.btn-outline:hover {
+  border-color:var(--gray-400);
+  background:var(--gray-50);
+}
+.btn-block { width:100%; }
+
+.btn-row {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:28px;
+}
+
+/* Step content */
+.step-content {
+  display:none;
+  animation: fadeSlide .35s ease;
+}
+.step-content.active {
+  display:block;
+}
+@keyframes fadeSlide {
+  from { opacity:0; transform:translateX(20px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.step-title {
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:20px;
+  color:var(--gray-800);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.step-title .emoji { font-size:24px; }
+
+/* --- Results --- */
+.result-wrap { display:none; }
+.result-wrap.active { display:block; animation: fadeSlide .5s ease; }
+
+.score-section {
+  text-align:center;
+  padding:16px 0 24px;
+}
+.gauge-container {
+  position:relative;
+  width:160px;
+  height:160px;
+  margin:0 auto 16px;
+}
+.gauge-svg {
+  transform:rotate(-90deg);
+}
+.gauge-bg {
+  fill:none;
+  stroke:var(--gray-200);
+  stroke-width:10;
+}
+.gauge-fill {
+  fill:none;
+  stroke-width:10;
+  stroke-linecap:round;
+  transition: stroke-dashoffset 1.2s ease, stroke .6s;
+}
+.gauge-center {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.score-number {
+  font-size:42px;
+  font-weight:800;
+  line-height:1;
+}
+.score-label {
+  font-size:13px;
+  color:var(--gray-500);
+  margin-top:2px;
+}
+
+.score-level {
+  font-size:18px;
+  font-weight:700;
+  margin-bottom:4px;
+}
+
+.score-note {
+  font-size:13px;
+  color:var(--gray-500);
+  max-width:360px;
+  margin:0 auto;
+}
+
+/* Dimension breakdown */
+.breakdown { margin:24px 0; }
+.breakdown h3 {
+  font-size:15px;
+  margin-bottom:16px;
+  color:var(--gray-700);
+}
+.breakdown-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.breakdown-label {
+  width:80px;
+  font-size:13px;
+  color:var(--gray-600);
+  text-align:right;
+  flex-shrink:0;
+}
+.breakdown-bar-wrap {
+  flex:1;
+  height:8px;
+  background:var(--gray-100);
+  border-radius:4px;
+  overflow:hidden;
+}
+.breakdown-bar {
+  height:100%;
+  border-radius:4px;
+  transition: width 1s ease;
+}
+.breakdown-val {
+  width:40px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--gray-500);
+  flex-shrink:0;
+}
+
+/* Recommendations */
+.recommendations {
+  background:var(--gray-50);
+  border-radius:var(--radius);
+  padding:20px;
+  margin:20px 0;
+}
+.recommendations h3 {
+  font-size:16px;
+  margin-bottom:14px;
+  color:var(--gray-800);
+}
+.rec-item {
+  display:flex;
+  gap:10px;
+  padding:10px 0;
+  border-bottom:1px solid var(--gray-200);
+  font-size:14px;
+  color:var(--gray-700);
+  line-height:1.5;
+}
+.rec-item:last-child { border-bottom:none; }
+.rec-icon {
+  font-size:18px;
+  flex-shrink:0;
+  margin-top:1px;
+}
+
+/* Tips */
+.tips-section {
+  margin:20px 0;
+}
+.tips-section h3 {
+  font-size:16px;
+  margin-bottom:12px;
+  color:var(--gray-800);
+}
+.tip-card {
+  background:var(--white);
+  border:1px solid var(--gray-200);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:13px;
+  color:var(--gray-600);
+}
+.tip-card .tip-num {
+  width:24px; height:24px;
+  border-radius:50%;
+  background:var(--primary-bg);
+  color:var(--primary);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:12px;
+  flex-shrink:0;
+}
+
+/* --- Drinking Plan --- */
+.plan-card {
+  background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #fefce8 100%);
+  border: 2px solid #99f6e4;
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 20px 0;
+}
+.plan-card h3 {
+  font-size: 17px;
+  margin-bottom: 18px;
+  color: var(--gray-800);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.plan-item {
+  background: var(--white);
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.plan-item.full { grid-column: 1 / -1; }
+.plan-item .plan-emoji { font-size: 20px; margin-bottom: 4px; }
+.plan-item .plan-label {
+  font-size: 11px;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 4px;
+}
+.plan-item .plan-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-800);
+  line-height: 1.4;
+}
+.plan-item .plan-sub {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-top: 2px;
+}
+.plan-highlight {
+  display: inline-block;
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 15px;
+}
+.plan-warning {
+  display: inline-block;
+  background: #fef2f2;
+  color: #dc2626;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 15px;
+}
+@media (max-width:480px) {
+  .plan-grid { grid-template-columns: 1fr; }
+}
+
+/* --- Danger Zone --- */
+.danger-zone {
+  background: #fef2f2;
+  border: 2px dashed #fca5a5;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 20px 0;
+}
+.danger-zone h3 {
+  font-size: 16px;
+  color: #dc2626;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.danger-zone .danger-item {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: #991b1b;
+}
+
+.disclaimer {
+  text-align:center;
+  font-size:11px;
+  color:var(--gray-400);
+  margin-top:16px;
+  padding:12px;
+}
+
+/* Responsive */
+@media (max-width:480px) {
+  .card { padding:20px 16px; }
+  .row { flex-direction:column; gap:0; }
+  .breakdown-label { width:64px; font-size:12px; }
+  .header h1 { font-size:22px; }
+}
+
+/* ========== Print / PDF Export ========== */
+@media print {
+  @page { size: A4; margin: 12mm 14mm; }
+
+  body {
+    background: white !important;
+    color: #1f2937;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 100%; padding: 0; }
+
+  /* Hide UI chrome */
+  .header, .progress-wrap, .steps, .btn-row, .btn, .step-content, .disclaimer { display: none !important; }
+  #resultWrap .btn { display: none !important; }
+
+  .card {
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Print-only title */
+  .print-title {
+    display: block !important;
+    text-align: center;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #0d9488;
+  }
+  .print-title h1 { font-size: 20px; color: #0d9488; margin: 0; }
+  .print-title p { font-size: 11px; color: #6b7280; margin: 2px 0 0; }
+
+  /* Score section — compact */
+  .score-section { padding: 8px 0 14px; }
+  .gauge-container { width: 100px; height: 100px; }
+  .gauge-svg { width: 100px; height: 100px; }
+  .gauge-bg { stroke-width: 8; }
+  .gauge-fill { stroke-width: 8; }
+  .score-number { font-size: 30px; }
+  .score-label { font-size: 11px; }
+  .score-level { font-size: 15px; }
+
+  /* Breakdown */
+  .breakdown { margin: 14px 0; break-inside: avoid; }
+  .breakdown h3 { font-size: 14px; margin-bottom: 10px; }
+  .breakdown-item { margin-bottom: 8px; gap: 8px; }
+  .breakdown-label { width: 60px; font-size: 11px; }
+  .breakdown-bar-wrap { height: 6px; }
+
+  /* Plan */
+  .plan-card {
+    background: #f9fafb !important;
+    border: 1px solid #d1d5db !important;
+    padding: 14px 16px !important;
+    break-inside: avoid;
+  }
+  .plan-card h3 { font-size: 14px; margin-bottom: 10px; }
+  .plan-grid { gap: 10px; }
+  .plan-item { padding: 10px 12px; box-shadow: none; border: 1px solid #e5e7eb; }
+  .plan-item .plan-label { font-size: 10px; }
+  .plan-item .plan-value { font-size: 13px; }
+  .plan-item .plan-sub { font-size: 10px; }
+
+  /* Danger zone */
+  .danger-zone { padding: 12px 14px !important; break-inside: avoid; }
+  .danger-zone h3 { font-size: 14px; }
+  .danger-item { font-size: 12px; }
+
+  /* Recommendations */
+  .recommendations {
+    background: #f9fafb !important;
+    padding: 14px 16px !important;
+    break-inside: avoid;
+  }
+  .recommendations h3 { font-size: 14px; margin-bottom: 10px; }
+  .rec-item { font-size: 12px; padding: 6px 0; }
+
+  /* Tips */
+  .tips-section { margin: 14px 0; break-inside: avoid; }
+  .tips-section h3 { font-size: 14px; }
+  .tip-card { font-size: 11px; padding: 8px 12px; margin-bottom: 4px; }
+  .tip-card .tip-num { width: 18px; height: 18px; font-size: 10px; }
+
+  /* Print button itself */
+  #printBtn { display: none !important; }
+
+  /* Force background colors to print */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="icon">🍷</div>
+    <h1>健康饮酒评测</h1>
+    <p>5 分钟了解你的饮酒习惯有多健康</p>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="stepText">步骤 1/5</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Step dots -->
+    <div class="steps">
+      <div class="step-dot active" data-step="1">1</div>
+      <div class="step-dot" data-step="2">2</div>
+      <div class="step-dot" data-step="3">3</div>
+      <div class="step-dot" data-step="4">4</div>
+      <div class="step-dot" data-step="5">5</div>
+    </div>
+
+    <!-- ======= STEP 1 ======= -->
+    <div class="step-content active" data-step="1">
+      <div class="step-title"><span class="emoji">👤</span>基本信息</div>
+      <div class="row">
+        <div class="form-group">
+          <label>年龄</label>
+          <input type="number" id="age" placeholder="请输入" min="15" max="100">
+        </div>
+        <div class="form-group">
+          <label>性别</label>
+          <select id="gender">
+            <option value="">请选择</option>
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>身高 <span class="hint">(cm)</span></label>
+          <input type="number" id="height" placeholder="例如 170" min="100" max="250">
+        </div>
+        <div class="form-group">
+          <label>体重 <span class="hint">(kg)</span></label>
+          <input type="number" id="weight" placeholder="例如 65" min="30" max="200">
+        </div>
+      </div>
+      <div class="btn-row">
+        <div></div>
+        <button class="btn btn-primary" onclick="nextStep()">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- ======= STEP 2 ======= -->
+    <div class="step-content" data-step="2">
+      <div class="step-title"><span class="emoji">🏥</span>健康状况</div>
+      <p style="font-size:13px;color:var(--gray-500);margin-bottom:16px;">可多选，没有就跳过</p>
+      <div class="option-group" id="healthGroup">
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="liver"><span class="chip-label">肝脏疾病（脂肪肝/肝炎等）</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="stomach"><span class="chip-label">胃病（胃炎/溃疡/反流）</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="gout"><span class="chip-label">痛风 / 高尿酸</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="diabetes"><span class="chip-label">糖尿病</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="hypertension"><span class="chip-label">高血压</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="heart"><span class="chip-label">心脏病 / 冠心病</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="pancreas"><span class="chip-label">胰腺炎</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="pregnant"><span class="chip-label">怀孕 / 备孕</span></label>
+        <label class="option-chip chip-danger"><input type="checkbox" name="health" value="medication"><span class="chip-label">正在服药（头孢/降糖药等）</span></label>
+        <label class="option-chip"><input type="checkbox" name="health" value="none" id="healthNone"><span class="chip-label">✅ 以上都没有</span></label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="prevStep()">← 上一步</button>
+        <button class="btn btn-primary" onclick="nextStep()">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- ======= STEP 3 ======= -->
+    <div class="step-content" data-step="3">
+      <div class="step-title"><span class="emoji">🍺</span>饮酒习惯</div>
+
+      <div class="form-group">
+        <label>饮酒频率</label>
+        <div class="option-group" id="freqGroup">
+          <label class="option-chip"><input type="radio" name="frequency" value="rarely"><span class="chip-label">几乎不喝</span></label>
+          <label class="option-chip"><input type="radio" name="frequency" value="monthly"><span class="chip-label">每月 1-2 次</span></label>
+          <label class="option-chip"><input type="radio" name="frequency" value="weekly"><span class="chip-label">每周 1-2 次</span></label>
+          <label class="option-chip"><input type="radio" name="frequency" value="often"><span class="chip-label">每周 3-5 次</span></label>
+          <label class="option-chip"><input type="radio" name="frequency" value="daily"><span class="chip-label">几乎每天</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>常饮酒类</label>
+        <div class="option-group" id="typeGroup">
+          <label class="option-chip"><input type="radio" name="drinkType" value="beer"><span class="chip-label">🍺 啤酒</span></label>
+          <label class="option-chip"><input type="radio" name="drinkType" value="wine"><span class="chip-label">🍷 红酒</span></label>
+          <label class="option-chip"><input type="radio" name="drinkType" value="huangjiu"><span class="chip-label">🍶 黄酒/清酒</span></label>
+          <label class="option-chip"><input type="radio" name="drinkType" value="foreign"><span class="chip-label">🥃 洋酒/威士忌</span></label>
+          <label class="option-chip"><input type="radio" name="drinkType" value="baijiu"><span class="chip-label">🥛 白酒</span></label>
+          <label class="option-chip"><input type="radio" name="drinkType" value="mixed"><span class="chip-label">🍹 混合饮用</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>每次饮酒量（换算参考）</label>
+        <div class="option-group" id="amountGroup">
+          <label class="option-chip"><input type="radio" name="amount" value="light"><span class="chip-label">少量（啤酒1瓶/白酒1两）</span></label>
+          <label class="option-chip"><input type="radio" name="amount" value="medium"><span class="chip-label">中等（啤酒2瓶/白酒2-3两）</span></label>
+          <label class="option-chip"><input type="radio" name="amount" value="moderate"><span class="chip-label">偏多（啤酒3-4瓶/白酒半斤）</span></label>
+          <label class="option-chip"><input type="radio" name="amount" value="heavy"><span class="chip-label">大量（啤酒5瓶+/白酒半斤+）</span></label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="prevStep()">← 上一步</button>
+        <button class="btn btn-primary" onclick="nextStep()">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- ======= STEP 4 ======= -->
+    <div class="step-content" data-step="4">
+      <div class="step-title"><span class="emoji">🍽️</span>饮酒场景</div>
+
+      <div class="form-group">
+        <label>是否空腹喝酒</label>
+        <div class="option-group" id="emptyGroup">
+          <label class="option-chip"><input type="radio" name="emptyStomach" value="never"><span class="chip-label">从不，先吃饭再喝</span></label>
+          <label class="option-chip"><input type="radio" name="emptyStomach" value="sometimes"><span class="chip-label">偶尔空腹</span></label>
+          <label class="option-chip"><input type="radio" name="emptyStomach" value="often"><span class="chip-label">经常空腹喝</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>喝酒速度</label>
+        <div class="option-group" id="speedGroup">
+          <label class="option-chip"><input type="radio" name="speed" value="slow"><span class="chip-label">慢慢品，喝很久</span></label>
+          <label class="option-chip"><input type="radio" name="speed" value="normal"><span class="chip-label">正常速度</span></label>
+          <label class="option-chip"><input type="radio" name="speed" value="fast"><span class="chip-label">喝得比较快</span></label>
+          <label class="option-chip"><input type="radio" name="speed" value="veryfast"><span class="chip-label">干杯型，很猛</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>喝酒同时是否抽烟</label>
+        <div class="option-group" id="smokeGroup">
+          <label class="option-chip"><input type="radio" name="smoking" value="never"><span class="chip-label">从不</span></label>
+          <label class="option-chip"><input type="radio" name="smoking" value="sometimes"><span class="chip-label">偶尔</span></label>
+          <label class="option-chip"><input type="radio" name="smoking" value="often"><span class="chip-label">经常烟酒不分家</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>喝酒时是否喝水</label>
+        <div class="option-group" id="waterGroup">
+          <label class="option-chip"><input type="radio" name="water" value="always"><span class="chip-label">经常喝水</span></label>
+          <label class="option-chip"><input type="radio" name="water" value="sometimes"><span class="chip-label">偶尔喝两口</span></label>
+          <label class="option-chip"><input type="radio" name="water" value="never"><span class="chip-label">基本不喝水</span></label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="prevStep()">← 上一步</button>
+        <button class="btn btn-primary" onclick="nextStep()">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- ======= STEP 5 ======= -->
+    <div class="step-content" data-step="5">
+      <div class="step-title"><span class="emoji">🌙</span>生活方式</div>
+
+      <div class="form-group">
+        <label>睡眠质量</label>
+        <div class="option-group" id="sleepGroup">
+          <label class="option-chip"><input type="radio" name="sleep" value="good"><span class="chip-label">很好（7-8小时）</span></label>
+          <label class="option-chip"><input type="radio" name="sleep" value="ok"><span class="chip-label">一般（6小时左右）</span></label>
+          <label class="option-chip"><input type="radio" name="sleep" value="poor"><span class="chip-label">比较差（< 6小时）</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>运动习惯</label>
+        <div class="option-group" id="exerciseGroup">
+          <label class="option-chip"><input type="radio" name="exercise" value="regular"><span class="chip-label">规律运动（> 3次/周）</span></label>
+          <label class="option-chip"><input type="radio" name="exercise" value="sometimes"><span class="chip-label">偶尔运动</span></label>
+          <label class="option-chip"><input type="radio" name="exercise" value="rarely"><span class="chip-label">几乎不运动</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>直系亲属是否有肝病史</label>
+        <div class="option-group" id="familyGroup">
+          <label class="option-chip"><input type="radio" name="familyLiver" value="no"><span class="chip-label">没有</span></label>
+          <label class="option-chip"><input type="radio" name="familyLiver" value="yes"><span class="chip-label">有</span></label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="prevStep()">← 上一步</button>
+        <button class="btn btn-primary" onclick="calculateResult()">🔍 查看评测结果</button>
+      </div>
+    </div>
+
+    <!-- ======= RESULT ======= -->
+    <div class="result-wrap" id="resultWrap">
+      <!-- Print-only title (hidden on screen) -->
+      <div class="print-title" style="display:none;">
+        <h1>🍷 健康饮酒评测报告</h1>
+        <p id="printDate"></p>
+      </div>
+      <div class="score-section">
+        <div class="gauge-container">
+          <svg class="gauge-svg" width="160" height="160" viewBox="0 0 160 160">
+            <circle class="gauge-bg" cx="80" cy="80" r="68"/>
+            <circle class="gauge-fill" id="gaugeFill" cx="80" cy="80" r="68"
+              stroke-dasharray="427.26"
+              stroke-dashoffset="427.26"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="score-number" id="scoreNumber">--</div>
+            <div class="score-label">健康饮酒分</div>
+          </div>
+        </div>
+        <div class="score-level" id="scoreLevel"></div>
+        <div class="score-note" id="scoreNote"></div>
+      </div>
+
+      <div class="breakdown">
+        <h3>📊 各维度评分</h3>
+        <div id="breakdownList"></div>
+      </div>
+
+      <div class="plan-card" id="planCard">
+        <h3>📋 你的专属饮酒方案</h3>
+        <div id="planGrid" class="plan-grid"></div>
+      </div>
+
+      <div class="danger-zone" id="dangerZone" style="display:none;">
+        <h3>🚫 绝对禁忌</h3>
+        <div id="dangerList"></div>
+      </div>
+
+      <div class="recommendations" id="recommendations">
+        <h3>💡 个性化建议</h3>
+        <div id="recList"></div>
+      </div>
+
+      <div class="tips-section">
+        <h3>📋 健康饮酒小贴士</h3>
+        <div class="tip-card"><span class="tip-num">1</span> 男性每日酒精不超过 25g（约白酒1两/啤酒1瓶），女性不超过 15g</div>
+        <div class="tip-card"><span class="tip-num">2</span> 每周至少 2-3 天不喝酒，给肝脏修复时间</div>
+        <div class="tip-card"><span class="tip-num">3</span> 喝酒前先吃些主食或牛奶，减缓酒精吸收</div>
+        <div class="tip-card"><span class="tip-num">4</span> 每喝一杯酒，配一杯水，降低血液酒精浓度</div>
+        <div class="tip-card"><span class="tip-num">5</span> 不劝酒、不拼酒、不空腹喝、不快喝——"四不原则"</div>
+        <div class="tip-card"><span class="tip-num">6</span> 服药期间（尤其是头孢类、降糖药）绝对禁酒</div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-outline" onclick="restart()" style="flex:1;">🔄 重新评测</button>
+        <button class="btn btn-primary" id="printBtn" onclick="exportPDF()" style="flex:1;">📄 导出 PDF</button>
+      </div>
+
+      <div class="disclaimer">
+        ⚠️ 本评测仅供参考，不构成医疗建议。如有健康问题请咨询专业医生。
+      </div>
+    </div>
+
+  </div><!-- /card -->
+</div>
+
+<script>
+// ── State ──
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+
+// ── Navigation ──
+function updateUI() {
+  document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+  const cur = document.querySelector(`.step-content[data-step="${currentStep}"]`);
+  if (cur) cur.classList.add('active');
+
+  document.querySelectorAll('.step-dot').forEach(dot => {
+    const s = parseInt(dot.dataset.step);
+    dot.classList.remove('active','done');
+    if (s === currentStep) dot.classList.add('active');
+    else if (s < currentStep) dot.classList.add('done');
+  });
+
+  const pct = Math.round((currentStep - 1) / TOTAL_STEPS * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('stepText').textContent = `步骤 ${currentStep}/${TOTAL_STEPS}`;
+
+  // result toggle
+  const inResult = currentStep > TOTAL_STEPS;
+  document.querySelector('.progress-wrap').style.display = inResult ? 'none' : '';
+  document.querySelector('.steps').style.display = inResult ? 'none' : '';
+  document.getElementById('resultWrap').classList.toggle('active', inResult);
+  document.querySelectorAll('.step-content').forEach(el => {
+    if (parseInt(el.dataset.step) <= TOTAL_STEPS) el.style.display = inResult ? 'none' : '';
+  });
+  if (!inResult) {
+    document.getElementById('resultWrap').classList.remove('active');
+  }
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep <= TOTAL_STEPS) {
+    currentStep++;
+    updateUI();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    currentStep--;
+    updateUI();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+// ── Validation ──
+function validateStep(step) {
+  if (step === 1) {
+    const age = document.getElementById('age').value;
+    const gender = document.getElementById('gender').value;
+    const height = document.getElementById('height').value;
+    const weight = document.getElementById('weight').value;
+    if (!age || !gender || !height || !weight) {
+      alert('请填写完整的基本信息');
+      return false;
+    }
+    if (age < 15 || age > 100) { alert('请输入合理的年龄（15-100）'); return false; }
+    if (height < 100 || height > 250) { alert('请输入合理的身高（100-250cm）'); return false; }
+    if (weight < 30 || weight > 200) { alert('请输入合理的体重（30-200kg）'); return false; }
+    return true;
+  }
+  if (step === 2) {
+    // health is optional
+    return true;
+  }
+  if (step === 3) {
+    if (!getRadioVal('frequency')) { alert('请选择饮酒频率'); return false; }
+    if (!getRadioVal('drinkType')) { alert('请选择常饮酒类'); return false; }
+    if (!getRadioVal('amount')) { alert('请选择每次饮酒量'); return false; }
+    return true;
+  }
+  if (step === 4) {
+    if (!getRadioVal('emptyStomach')) { alert('请选择空腹喝酒情况'); return false; }
+    if (!getRadioVal('speed')) { alert('请选择喝酒速度'); return false; }
+    if (!getRadioVal('smoking')) { alert('请选择是否同时抽烟'); return false; }
+    if (!getRadioVal('water')) { alert('请选择喝酒时是否喝水'); return false; }
+    return true;
+  }
+  if (step === 5) {
+    if (!getRadioVal('sleep')) { alert('请选择睡眠质量'); return false; }
+    if (!getRadioVal('exercise')) { alert('请选择运动习惯'); return false; }
+    if (!getRadioVal('familyLiver')) { alert('请选择家族肝病史'); return false; }
+    return true;
+  }
+  return true;
+}
+
+function getRadioVal(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : null;
+}
+
+// ── Health "none" toggle ──
+document.getElementById('healthNone').addEventListener('change', function() {
+  if (this.checked) {
+    document.querySelectorAll('#healthGroup input[name="health"]').forEach(cb => {
+      if (cb !== this) cb.checked = false;
+    });
+  }
+});
+document.querySelectorAll('#healthGroup input[name="health"]').forEach(cb => {
+  if (cb.id !== 'healthNone') {
+    cb.addEventListener('change', function() {
+      if (this.checked) document.getElementById('healthNone').checked = false;
+    });
+  }
+});
+
+// ── Scoring Engine ──
+function calculateBMI(heightCm, weightKg) {
+  const h = heightCm / 100;
+  return weightKg / (h * h);
+}
+
+function getAgeGenderDeduction(age, gender) {
+  const a = parseInt(age);
+  if (gender === 'female') {
+    if (a < 25) return 2;
+    if (a < 40) return 5;
+    if (a < 55) return 10;
+    return 15;
+  }
+  // male
+  if (a < 25) return 0;
+  if (a < 40) return 3;
+  if (a < 55) return 7;
+  return 12;
+}
+
+function getBMIDeduction(bmi) {
+  if (bmi < 18.5) return 3;
+  if (bmi < 24) return 0;
+  if (bmi < 28) return 5;
+  return 10;
+}
+
+function getHealthDeduction(conditions) {
+  if (!conditions || conditions.length === 0) return 0;
+  if (conditions.includes('none')) return 0;
+  let total = 0;
+  const map = { liver:15, stomach:8, gout:10, diabetes:10, hypertension:8, heart:12, pancreas:15, pregnant:30, medication:12 };
+  conditions.forEach(c => { total += (map[c] || 0); });
+  return Math.min(total, 30);
+}
+
+function getHabitDeduction(frequency, amount, drinkType) {
+  const freqMap = { rarely:0, monthly:2, weekly:5, often:8, daily:10 };
+  const amountMap = { light:1, medium:3, moderate:6, heavy:10 };
+  const typeMap = { wine:1, beer:2, huangjiu:3, foreign:4, baijiu:5, mixed:5 };
+  const total = (freqMap[frequency]||0) + (amountMap[amount]||0) + (typeMap[drinkType]||0);
+  return Math.min(total, 25);
+}
+
+function getContextDeduction(emptyStomach, speed, smoking, water) {
+  const emptyMap = { never:0, sometimes:3, often:6 };
+  const speedMap = { slow:0, normal:2, fast:5, veryfast:8 };
+  const smokeMap = { never:0, sometimes:3, often:6 };
+  const waterMap = { always:0, sometimes:2, never:4 };
+  const total = (emptyMap[emptyStomach]||0) + (speedMap[speed]||0) + (smokeMap[smoking]||0) + (waterMap[water]||0);
+  return Math.min(total, 15);
+}
+
+function getLifestyleDeduction(sleep, exercise, familyLiver) {
+  const sleepMap = { good:0, ok:2, poor:5 };
+  const exerciseMap = { regular:0, sometimes:1, rarely:3 };
+  const familyMap = { no:0, yes:5 };
+  const total = (sleepMap[sleep]||0) + (exerciseMap[exercise]||0) + (familyMap[familyLiver]||0);
+  return Math.min(total, 10);
+}
+
+// ── Result Calculation ──
+function calculateResult() {
+  if (!validateStep(5)) return;
+
+  // collect data
+  const age = parseInt(document.getElementById('age').value);
+  const gender = document.getElementById('gender').value;
+  const height = parseInt(document.getElementById('height').value);
+  const weight = parseInt(document.getElementById('weight').value);
+  const bmi = calculateBMI(height, weight);
+
+  const healthCbs = document.querySelectorAll('input[name="health"]:checked');
+  const healthConditions = Array.from(healthCbs).map(cb => cb.value);
+
+  const frequency = getRadioVal('frequency');
+  const drinkType = getRadioVal('drinkType');
+  const amount = getRadioVal('amount');
+  const emptyStomach = getRadioVal('emptyStomach');
+  const speed = getRadioVal('speed');
+  const smoking = getRadioVal('smoking');
+  const water = getRadioVal('water');
+  const sleep = getRadioVal('sleep');
+  const exercise = getRadioVal('exercise');
+  const familyLiver = getRadioVal('familyLiver');
+
+  // calculate deductions
+  const d1 = getAgeGenderDeduction(age, gender);
+  const d2 = getBMIDeduction(bmi);
+  const d3 = getHealthDeduction(healthConditions);
+  const d4 = getHabitDeduction(frequency, amount, drinkType);
+  const d5 = getContextDeduction(emptyStomach, speed, smoking, water);
+  const d6 = getLifestyleDeduction(sleep, exercise, familyLiver);
+
+  const totalDeduction = d1 + d2 + d3 + d4 + d5 + d6;
+  const score = Math.max(0, Math.round(100 - totalDeduction));
+
+  const dimensions = [
+    { label:'年龄&性别', value: 15-d1, max:15, color:'#14b8a6' },
+    { label:'体重指数', value: 10-d2, max:10, color:'#06b6d4' },
+    { label:'健康状况', value: 30-d3, max:30, color:'#8b5cf6' },
+    { label:'饮酒习惯', value: 25-d4, max:25, color:'#f59e0b' },
+    { label:'饮酒方式', value: 15-d5, max:15, color:'#f97316' },
+    { label:'生活方式', value: 10-d6, max:10, color:'#ec4899' },
+  ];
+
+  // render result
+  renderResult(score, dimensions, { age, gender, bmi, healthConditions, frequency, drinkType, amount, emptyStomach, speed, smoking, water, sleep, exercise, familyLiver });
+}
+
+function getLevelInfo(score) {
+  if (score >= 85) return { level:'🟢 绿灯', desc:'你的饮酒习惯比较健康，继续保持！', color:'#10b981' };
+  if (score >= 70) return { level:'🟡 黄灯', desc:'基本健康，但有一些可以优化的空间。', color:'#eab308' };
+  if (score >= 50) return { level:'🟠 橙灯', desc:'存在一定健康风险，建议认真调整饮酒习惯。', color:'#f97316' };
+  if (score >= 30) return { level:'🔴 红灯', desc:'风险较高，强烈建议大幅减少饮酒或寻求医生建议。', color:'#ef4444' };
+  return { level:'⛔ 极高风险', desc:'你的饮酒方式对健康有严重威胁，建议立即改变并咨询医生。', color:'#991b1b' };
+}
+
+function generateRecommendations(score, data) {
+  const recs = [];
+
+  if (data.healthConditions.length > 0 && !data.healthConditions.includes('none')) {
+    const names = { liver:'肝脏疾病', stomach:'胃病', gout:'痛风/高尿酸', diabetes:'糖尿病', hypertension:'高血压', heart:'心脏病', pancreas:'胰腺炎', pregnant:'怀孕', medication:'正在服药' };
+    const list = data.healthConditions.map(c => names[c]).filter(Boolean).join('、');
+    recs.push({ icon:'🏥', text:`你有 ${list}，酒精会加重病情或与药物产生危险反应，建议严格限制饮酒，最好戒酒。` });
+  }
+
+  if (data.frequency === 'daily') {
+    recs.push({ icon:'📅', text:'你几乎每天饮酒，肝脏没有足够时间修复。建议每周至少有 2-3 天完全不喝酒。' });
+  } else if (data.frequency === 'often') {
+    recs.push({ icon:'📅', text:'每周饮酒 3-5 次偏多，建议减少到每周 1-2 次，给身体恢复的时间。' });
+  }
+
+  if (data.amount === 'heavy') {
+    recs.push({ icon:'⚠️', text:'单次饮酒量大，属于酗酒范畴。暴饮会急剧增加肝损伤、胰腺炎和心血管风险。建议将单次量减半。' });
+  } else if (data.amount === 'moderate') {
+    recs.push({ icon:'⚠️', text:'每次饮酒量偏多，建议控制在 1-2 个标准杯以内（约啤酒1瓶/白酒1两）。' });
+  }
+
+  if (data.drinkType === 'baijiu' || data.drinkType === 'mixed') {
+    recs.push({ icon:'🥃', text:'白酒和混合饮酒对肝脏负担最大。如果可能，建议换成红酒或低度啤酒，减少单次酒精摄入。' });
+  }
+
+  const bmi = data.bmi;
+  if (bmi >= 28) {
+    recs.push({ icon:'⚖️', text:`你的 BMI 为 ${bmi.toFixed(1)}（肥胖），酒精热量高且加重脂肪肝风险。减重+控酒双管齐下效果更好。` });
+  } else if (bmi >= 24) {
+    recs.push({ icon:'⚖️', text:`你的 BMI 为 ${bmi.toFixed(1)}（偏重），酒精本身热量不低，控制饮酒也有助于体重管理。` });
+  }
+
+  if (data.emptyStomach === 'often') {
+    recs.push({ icon:'🍚', text:'经常空腹喝酒会使酒精吸收速度翻倍，对胃黏膜和肝脏伤害更大。喝酒前一定要先吃东西。' });
+  }
+
+  if (data.speed === 'veryfast' || data.speed === 'fast') {
+    recs.push({ icon:'⚡', text:'喝快酒会让血液酒精浓度骤升，增加急性中毒和心脏负担。试着放慢速度，小口慢品。' });
+  }
+
+  if (data.smoking === 'often') {
+    recs.push({ icon:'🚬', text:'烟酒同食的危害远超 1+1——会大幅增加口腔癌、食道癌、肝癌风险。强烈建议至少先戒掉其中一样。' });
+  }
+
+  if (data.water === 'never') {
+    recs.push({ icon:'💧', text:'喝酒不喝水会让酒精更集中、代谢更慢。每喝一杯酒配一杯水，第二天也会舒服很多。' });
+  }
+
+  if (data.sleep === 'poor') {
+    recs.push({ icon:'😴', text:'睡眠不足会削弱肝脏代谢能力。虽然喝酒容易入睡，但会减少深度睡眠，导致"睡了等于没睡"。' });
+  }
+
+  if (data.exercise === 'rarely') {
+    recs.push({ icon:'🏃', text:'缺乏运动不利于肝脏代谢。规律运动（每周3次以上）可以帮助提升整体代谢能力。' });
+  }
+
+  if (data.familyLiver === 'yes') {
+    recs.push({ icon:'🧬', text:'有肝病家族史，你对酒精的代谢风险可能更高，建议更谨慎地控制饮酒量。' });
+  }
+
+  // Sort: most critical first (health conditions first, then habits)
+  if (recs.length === 0) {
+    recs.push({ icon:'👍', text:'目前没有发现明显的风险因素。保持现在的饮酒习惯，注意定期体检。' });
+  }
+
+  return recs;
+}
+
+// ── Drinking Plan Generator ──
+function generatePlan(data) {
+  const { age, gender, bmi, healthConditions, frequency, drinkType, amount, emptyStomach, speed, smoking, water, sleep, exercise, familyLiver } = data;
+
+  const hasSevere = healthConditions.some(c => ['liver','pancreas','pregnant'].includes(c));
+  const hasMedication = healthConditions.includes('medication');
+  const hasModerate = healthConditions.some(c => ['stomach','gout','diabetes','hypertension','heart'].includes(c));
+  const isHealthy = healthConditions.length === 1 && healthConditions[0] === 'none' || healthConditions.length === 0;
+  const ageGroup = age < 40 ? 'young' : age < 55 ? 'mid' : 'senior';
+
+  // ── Frequency ──
+  let freqAdvice;
+  if (healthConditions.includes('pregnant')) {
+    freqAdvice = { emoji:'🚫', label:'饮酒天数', value:'完全禁酒', sub:'孕期饮酒可能导致胎儿酒精综合征，绝对禁止' };
+  } else if (hasMedication) {
+    freqAdvice = { emoji:'🚫', label:'饮酒天数', value:'服药期间绝对禁酒', sub:'头孢类+酒精可致死，降糖药+酒精可致低血糖昏迷' };
+  } else if (hasSevere) {
+    freqAdvice = { emoji:'🚫', label:'饮酒天数', value:'建议完全戒酒', sub:'你的健康状况不适合饮酒，酒精会加重肝脏、胰腺等器官损伤' };
+  } else if (hasModerate) {
+    freqAdvice = { emoji:'⚠️', label:'饮酒天数', value:'每月 ≤ 1-2 天', sub:'健康状况需要严格控制，每次间隔至少1周' };
+  } else if (frequency === 'daily') {
+    freqAdvice = { emoji:'📅', label:'饮酒天数', value:'减少到每周 ≤ 2 天', sub:'目前频率太高，肝脏需要修复时间' };
+  } else if (frequency === 'often') {
+    freqAdvice = { emoji:'📅', label:'饮酒天数', value:'每周 1-2 天', sub:'给肝脏留 3-4 天不饮酒的修复窗口' };
+  } else if (frequency === 'weekly') {
+    freqAdvice = { emoji:'✅', label:'饮酒天数', value:'每周 ≤ 2 天可保持', sub:'记得每次间隔开，不要连续喝' };
+  } else if (frequency === 'monthly') {
+    freqAdvice = { emoji:'✅', label:'饮酒天数', value:'每月 1-2 次，继续保持', sub:'频率健康，注意单次别过量' };
+  } else {
+    freqAdvice = { emoji:'✅', label:'饮酒天数', value:'几乎不喝，很好', sub:'继续保持，社交场合偶尔小酌即可' };
+  }
+
+  // ── Amount per session ──
+  let amountAdvice;
+  const isMale = gender === 'male';
+  const baseLimit = isMale ? { baijiu:'2两', beer:'2瓶', wine:'250ml', alcohol:'25g' } : { baijiu:'1两', beer:'1瓶', wine:'150ml', alcohol:'15g' };
+
+  // Adjust for conditions
+  if (healthConditions.includes('pregnant') || hasMedication) {
+    amountAdvice = { emoji:'🚫', label:'单次上限', value:'0 —— 绝对不能喝', sub:'' };
+  } else if (hasSevere) {
+    amountAdvice = { emoji:'🚫', label:'单次上限', value:'0 —— 建议完全戒酒', sub:'' };
+  } else if (hasModerate) {
+    const reduced = isMale ? { baijiu:'半两', beer:'半瓶', wine:'100ml', alcohol:'<10g' } : { baijiu:'不建议', beer:'小半瓶', wine:'50ml', alcohol:'<5g' };
+    amountAdvice = { emoji:'⚠️', label:'单次上限', value:`白酒${reduced.baijiu} / 啤酒${reduced.beer} / 红酒${reduced.wine}`, sub:`纯酒精约${reduced.alcohol}，因健康状况需大幅减少` };
+  } else if (ageGroup === 'senior') {
+    const reduced = isMale ? { baijiu:'1两', beer:'1瓶', wine:'150ml', alcohol:'<15g' } : { baijiu:'半两', beer:'半瓶', wine:'100ml', alcohol:'<10g' };
+    amountAdvice = { emoji:'👴', label:'单次上限', value:`白酒${reduced.baijiu} / 啤酒${reduced.beer} / 红酒${reduced.wine}`, sub:`纯酒精约${reduced.alcohol}，年龄增长代谢减慢，需减量` };
+  } else if (bmi >= 28) {
+    const reduced = isMale ? { baijiu:'1.5两', beer:'1.5瓶', wine:'200ml', alcohol:'<18g' } : { baijiu:'大半两', beer:'大半瓶', wine:'100ml', alcohol:'<10g' };
+    amountAdvice = { emoji:'⚖️', label:'单次上限', value:`白酒${reduced.baijiu} / 啤酒${reduced.beer} / 红酒${reduced.wine}`, sub:`纯酒精约${reduced.alcohol}，BMI偏高建议减量` };
+  } else {
+    amountAdvice = { emoji:'🍷', label:'单次上限', value:`白酒${baseLimit.baijiu} / 啤酒${baseLimit.beer} / 红酒${baseLimit.wine}`, sub:`纯酒精约${baseLimit.alcohol}（中国膳食指南推荐）` };
+  }
+
+  // ── Drink type ──
+  let typeAdvice;
+  if (healthConditions.includes('gout')) {
+    typeAdvice = { emoji:'🍷', label:'推荐酒类', value:'干红/干白葡萄酒', sub:'痛风患者避开啤酒（高嘌呤），红酒相对安全' };
+  } else if (healthConditions.includes('stomach')) {
+    typeAdvice = { emoji:'🍺', label:'推荐酒类', value:'低度啤酒或无醇啤酒', sub:'胃病患者避免高度酒，低度酒刺激性较小' };
+  } else if (healthConditions.includes('diabetes')) {
+    typeAdvice = { emoji:'🍷', label:'推荐酒类', value:'干型葡萄酒', sub:'避免甜酒、鸡尾酒等含糖酒类，可能引起血糖波动' };
+  } else if (drinkType === 'baijiu') {
+    typeAdvice = { emoji:'🍷', label:'推荐酒类', value:'试试换成红酒或低度啤酒', sub:'白酒酒精浓度高，对肝脏负担最大' };
+  } else if (drinkType === 'mixed') {
+    typeAdvice = { emoji:'🍺', label:'推荐酒类', value:'单一酒类，不要混着喝', sub:'混合饮酒加速吸收，更容易醉且伤肝' };
+  } else if (drinkType === 'wine') {
+    typeAdvice = { emoji:'✅', label:'推荐酒类', value:'红酒，继续保持', sub:'红酒相对健康，但白藜芦醇的好处被酒精负面抵消，仍要控量' };
+  } else {
+    typeAdvice = { emoji:'🍷', label:'推荐酒类', value: drinkType === 'beer' ? '啤酒可，每周建议穿插1次红酒' : '尝试换成红酒', sub:'红酒多酚有抗氧化作用，但仍需控制总量' };
+  }
+
+  // Override if severe
+  if (hasSevere || hasMedication || healthConditions.includes('pregnant')) {
+    typeAdvice = { emoji:'🚫', label:'推荐酒类', value:'不建议喝任何含酒精饮品', sub:'' };
+  }
+
+  // ── Best time ──
+  let timeAdvice;
+  if (sleep === 'poor') {
+    timeAdvice = { emoji:'⏰', label:'最佳时间', value:'晚餐时（18:00-19:30）', sub:'你睡眠质量较差，睡前3小时内不要喝酒，酒精会破坏深度睡眠' };
+  } else {
+    timeAdvice = { emoji:'⏰', label:'最佳时间', value:'晚餐时（18:00-20:00）', sub:'睡前2-3小时停止饮酒，配合食物减缓吸收' };
+  }
+
+  // ── Pacing ──
+  let paceAdvice = [];
+  if (speed === 'veryfast' || speed === 'fast') {
+    paceAdvice.push('放慢速度到每小时 ≤1 个标准杯');
+  } else {
+    paceAdvice.push('保持每小时 ≤1 个标准杯的节奏');
+  }
+  if (water === 'never' || water === 'sometimes') {
+    paceAdvice.push('每喝一杯酒，喝一整杯水');
+  }
+  if (emptyStomach === 'often') {
+    paceAdvice.push('喝酒前先吃主食/肉类/牛奶垫底');
+  }
+  if (smoking === 'often') {
+    paceAdvice.push('喝酒时不要抽烟——烟酒协同损害翻倍');
+  }
+
+  // ── Health boosters ──
+  let boosters = [];
+  if (exercise === 'rarely') {
+    boosters.push('每周运动3次，每次30分钟以上');
+  }
+  if (sleep === 'poor') {
+    boosters.push('改善睡眠，保证7小时以上');
+  }
+  if (familyLiver === 'yes') {
+    boosters.push('每年查一次肝功能+B超');
+  }
+  if (bmi >= 24) {
+    boosters.push('控制体重到健康范围');
+  }
+  if (boosters.length === 0) {
+    boosters.push('保持规律体检，关注肝功能指标');
+  }
+  if (isHealthy) {
+    boosters.push('每年体检时关注ALT/AST/GGT三项肝功指标');
+  }
+
+  // ── Danger items ──
+  let dangers = [];
+  if (healthConditions.includes('medication')) {
+    dangers.push('服用头孢类、甲硝唑等药物期间及停药7天内绝对禁酒（双硫仑样反应可致死）');
+    dangers.push('服用降糖药期间饮酒可能引发致命低血糖');
+  }
+  if (healthConditions.includes('liver')) {
+    dangers.push('肝病患者饮酒会加速肝纤维化→肝硬化→肝癌进程');
+  }
+  if (healthConditions.includes('pancreas')) {
+    dangers.push('有胰腺炎史者饮酒极易诱发急性胰腺炎复发');
+  }
+  if (healthConditions.includes('pregnant')) {
+    dangers.push('孕期任何阶段饮酒都可能导致胎儿酒精综合征（智力障碍、面部畸形）');
+  }
+
+  return { freqAdvice, amountAdvice, typeAdvice, timeAdvice, paceAdvice, boosters, dangers };
+}
+
+function renderPlan(plan) {
+  const { freqAdvice, amountAdvice, typeAdvice, timeAdvice, paceAdvice, boosters, dangers } = plan;
+
+  let gridHTML = '';
+
+  function planItem(item) {
+    return `<div class="plan-item"><div class="plan-emoji">${item.emoji}</div><div class="plan-label">${item.label}</div><div class="plan-value">${item.value}</div>${item.sub ? `<div class="plan-sub">${item.sub}</div>` : ''}</div>`;
+  }
+
+  gridHTML += planItem(freqAdvice);
+  gridHTML += planItem(amountAdvice);
+  gridHTML += planItem(typeAdvice);
+  gridHTML += planItem(timeAdvice);
+
+  // Pacing
+  gridHTML += `<div class="plan-item full"><div class="plan-emoji">🐢</div><div class="plan-label">饮酒节奏</div><div class="plan-value">${paceAdvice.join('；')}</div></div>`;
+
+  // Boosters
+  gridHTML += `<div class="plan-item full"><div class="plan-emoji">💪</div><div class="plan-label">健康加分项</div><div class="plan-value">${boosters.join('；')}</div></div>`;
+
+  document.getElementById('planGrid').innerHTML = gridHTML;
+
+  // Danger zone
+  const dangerZone = document.getElementById('dangerZone');
+  const dangerList = document.getElementById('dangerList');
+  if (dangers.length > 0) {
+    dangerZone.style.display = '';
+    dangerList.innerHTML = dangers.map(d => `<div class="danger-item">⚠️ ${d}</div>`).join('');
+  } else {
+    dangerZone.style.display = 'none';
+  }
+}
+
+// ── Render Result ──
+function renderResult(score, dimensions, data) {
+  currentStep = TOTAL_STEPS + 1;
+  updateUI();
+
+  const levelInfo = getLevelInfo(score);
+  const circumference = 2 * Math.PI * 68; // ~427.26
+  const offset = circumference - (score / 100) * circumference;
+
+  // Gauge
+  document.getElementById('gaugeFill').style.strokeDashoffset = offset;
+  document.getElementById('gaugeFill').style.stroke = levelInfo.color;
+  document.getElementById('scoreNumber').textContent = score;
+  document.getElementById('scoreNumber').style.color = levelInfo.color;
+  document.getElementById('scoreLevel').textContent = levelInfo.level;
+  document.getElementById('scoreNote').textContent = levelInfo.desc;
+
+  // Breakdown
+  let breakdownHTML = '';
+  dimensions.forEach(d => {
+    const pct = Math.round((d.value / d.max) * 100);
+    breakdownHTML += `
+      <div class="breakdown-item">
+        <div class="breakdown-label">${d.label}</div>
+        <div class="breakdown-bar-wrap">
+          <div class="breakdown-bar" style="width:${pct}%;background:${d.color}"></div>
+        </div>
+        <div class="breakdown-val">${d.value}/${d.max}</div>
+      </div>`;
+  });
+  document.getElementById('breakdownList').innerHTML = breakdownHTML;
+
+  // Drinking Plan
+  const plan = generatePlan(data);
+  renderPlan(plan);
+
+  // Recommendations
+  const recs = generateRecommendations(score, data);
+  let recHTML = '';
+  recs.forEach(r => {
+    recHTML += `<div class="rec-item"><span class="rec-icon">${r.icon}</span><span>${r.text}</span></div>`;
+  });
+  document.getElementById('recList').innerHTML = recHTML;
+
+  // Trigger bar animation
+  setTimeout(() => {
+    document.querySelectorAll('.breakdown-bar').forEach(bar => {
+      bar.style.width = bar.style.width; // force reflow
+    });
+  }, 100);
+}
+
+function restart() {
+  currentStep = 1;
+  updateUI();
+  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(el => el.checked = false);
+  document.querySelectorAll('input[type=number]').forEach(el => el.value = '');
+  document.getElementById('gender').value = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function exportPDF() {
+  // Stamp the print date
+  const now = new Date();
+  document.getElementById('printDate').textContent =
+    `评测日期：${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日  ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  window.print();
+}
+
+// Init
+updateUI();
+</script>
+</body>
+</html>
